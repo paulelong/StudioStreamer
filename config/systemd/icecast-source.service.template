@@ -1,0 +1,11 @@
+[Unit]
+Description=ffmpeg source client streaming welcome loop to Icecast
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ffmpeg -re -stream_loop -1 -i %h/guest-listening/loop_unit.wav -codec:a libmp3lame -b:a 128k -content_type audio/mpeg icecast://source:__ICECAST_SOURCE_PASSWORD__@localhost:8000/welcome.mp3
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
