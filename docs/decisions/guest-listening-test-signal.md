@@ -93,6 +93,14 @@ because the design spec itself already treats network segmentation
 **It should be revisited before any real/production deployment** — see
 Open follow-ups below.
 
+`studiostreamer`'s own firewall provides no backstop for this: `ufw` is
+inactive on the host, which listens on ports 22, 80, and 8000 on all
+interfaces. With Access Intranet enabled, guest devices can therefore
+reach `studiostreamer:22` (SSH), not just the intended 80/8000 — which
+makes `ssh-remote-access.md`'s still-open "disable password
+authentication" item (see Open follow-ups below) more directly relevant
+than it was when that doc was written.
+
 ## Verification
 
 One end-to-end test was performed, by the user, on the finished system:
