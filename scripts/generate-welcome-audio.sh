@@ -9,9 +9,9 @@ TEXT="Welcome to Paulys Hotel and Streaming Service"
 mkdir -p "$VOICE_DIR" "$OUT_DIR"
 
 if [ ! -f "$VOICE_MODEL" ]; then
-  curl -sSL -o "$VOICE_MODEL" \
+  curl -fsSL -o "$VOICE_MODEL" \
     "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
-  curl -sSL -o "$VOICE_MODEL.json" \
+  curl -fsSL -o "$VOICE_MODEL.json" \
     "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
 fi
 
