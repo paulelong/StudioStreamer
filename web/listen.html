@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listen</title>
+<style>
+  html,body{height:100%;margin:0;display:flex;align-items:center;justify-content:center;background:#111;font-family:system-ui,sans-serif;}
+  button{font-size:8vw;padding:1em 1.5em;border-radius:1em;border:none;background:#2e7d32;color:#fff;}
+  button:active{background:#1b5e20;}
+  p{color:#eee;position:fixed;bottom:2em;font-size:4vw;}
+</style>
+</head>
+<body>
+<button id="playBtn">&#9654; Press Play</button>
+<p id="status"></p>
+<audio id="player" src="http://192.168.50.54:8000/welcome.mp3" preload="none"></audio>
+<script>
+  var btn = document.getElementById('playBtn');
+  var player = document.getElementById('player');
+  var status = document.getElementById('status');
+  btn.addEventListener('click', function () {
+    player.play().then(function () {
+      status.textContent = 'Playing...';
+      btn.textContent = '⏸ Playing';
+    }).catch(function (err) {
+      status.textContent = 'Could not play: ' + err.message;
+    });
+  });
+</script>
+</body>
+</html>
