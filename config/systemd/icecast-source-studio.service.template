@@ -3,7 +3,7 @@ Description=ffmpeg source client streaming live Scarlett studio feed to Icecast
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/ffmpeg -hide_banner -nostats -loglevel warning -f alsa -i hw:1,0 -af "pan=stereo|c0=c2|c1=c3" -codec:a libmp3lame -b:a 128k -content_type audio/mpeg -password __ICECAST_SOURCE_PASSWORD__ icecast://localhost:8000/studio.mp3
+ExecStart=/usr/bin/ffmpeg -hide_banner -nostats -loglevel warning -f alsa -acodec pcm_s32le -ar 48000 -ac 6 -i hw:1,0 -af "pan=stereo|c0=c2|c1=c3" -codec:a libmp3lame -b:a 128k -content_type audio/mpeg -password __ICECAST_SOURCE_PASSWORD__ icecast://localhost:8000/studio.mp3
 Restart=always
 RestartSec=5
 
