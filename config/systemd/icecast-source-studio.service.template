@@ -1,9 +1,24 @@
 [Unit]
 Description=ffmpeg source client streaming live Scarlett studio feed to Icecast
-After=network-online.target
+After=network-online.target pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
 
 [Service]
-ExecStart=/usr/bin/ffmpeg -hide_banner -nostats -loglevel warning -f alsa -acodec pcm_s32le -ar 48000 -ac 6 -i hw:1,0 -af "pan=stereo|c0=c2|c1=c3" -codec:a libmp3lame -b:a 128k -content_type audio/mpeg -password __ICECAST_SOURCE_PASSWORD__ icecast://localhost:8000/studio.mp3
+# Capture goes through PipeWire (pw-record), not raw ALSA hw:X,Y: the user's
+# PipeWire session opens the Scarlett 2i2 itself, so a direct ALSA open fails
+# with "Device or resource busy", and sharing via PipeWire lets OBS use the
+# same interface concurrently.
+#
+# alsa_input.hw_Gen_0 is the 2i2 4th Gen's raw 4-channel capture node
+# (AUX0 = analog in 1 -> stream L, AUX1 = analog in 2 -> stream R; AUX2-3
+# are not used here and read silent). ffmpeg's
+# pulse input can't open it (unlabelled AUX positions), hence the raw pipe.
+#
+# Refuse to start unless the 2i2 node exists, so pw-record never silently
+# falls back to the default source; dont-reconnect keeps it from being
+# re-linked elsewhere if the interface disappears mid-stream.
+ExecStartPre=/bin/sh -c 'pw-dump | grep -q "\\"node.name\\": \\"alsa_input.hw_Gen_0\\""'
+ExecStart=/bin/sh -c 'pw-record --raw --target alsa_input.hw_Gen_0 -P "{ node.dont-reconnect = true }" --channels 4 --format s32 --rate 48000 - | /usr/bin/ffmpeg -hide_banner -nostats -loglevel warning -f s32le -ar 48000 -ac 4 -i - -af "pan=stereo|c0=c0|c1=c1" -codec:a libmp3lame -b:a 128k -content_type audio/mpeg -password __ICECAST_SOURCE_PASSWORD__ icecast://localhost:8000/studio.mp3'
 Restart=always
 RestartSec=5
 
