@@ -1,0 +1,17 @@
+[Unit]
+Description=Openbox window manager on the headless Xvfb display
+After=xvfb.service
+Requires=xvfb.service
+
+[Service]
+# Without a window manager the Xvfb display has no title bars/close buttons,
+# every window maps at (0,0) and nothing is raised on click (e.g. the Scarlett
+# GUI covers OBS). Same Wayland env-var scrub as x11vnc: see
+# docs/network/headless-obs-setup.md.
+Environment=DISPLAY=:99
+ExecStart=/usr/bin/env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE /usr/bin/openbox
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

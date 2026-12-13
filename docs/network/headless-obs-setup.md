@@ -59,7 +59,29 @@ encoding per spec §4.2.
    interactive session — confirmed by a full reboot: all three came up
    automatically at `multi-user.target`, no monitor, no login.
 
-   Unit files live on the host at `~/.config/systemd/user/{xvfb,x11vnc,obs}.service`.
+   Unit files live on the host at `~/.config/systemd/user/{xvfb,x11vnc,obs}.service`
+  (the `openbox` unit from step 7 is also kept in the repo).
+
+7. **Window manager (Openbox)** — added after the original setup. With only
+   Xvfb, x11vnc and OBS running there is no window manager, so over VNC
+   windows have no title bar or close button, all open at the top-left
+   (0,0), and a new window (e.g. the Scarlett 2i2 GUI) covers OBS with no
+   way to raise or move either. Openbox is a minimal fix.
+
+   Unit file in the repo: [../../config/systemd/openbox.service](../../config/systemd/openbox.service).
+   Install on the host:
+   ```bash
+   sudo apt install openbox
+   mkdir -p ~/.config/systemd/user
+   cp config/systemd/openbox.service ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now openbox.service
+   systemctl --user restart x11vnc.service   # optional; usually not needed
+   ```
+   Existing windows are not decorated retroactively; restart OBS
+   (`systemctl --user restart obs.service`) and reopen the Scarlett GUI to
+   get title bars. Right-click on the empty desktop gives Openbox's root
+   menu. Not yet applied/verified on the host as of this writing.
 
 ### Gotcha hit during setup
 
