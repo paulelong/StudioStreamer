@@ -5,7 +5,8 @@ path being calibrated, per
 [../decisions/audio-ingest.md](../decisions/audio-ingest.md):
 
 ```
-Studio One (Tone Generator / mix) → Scarlett 2i2 4th Gen inputs 1 (L) / 2 (R)
+Studio One (Tone Generator / mix) → AVB 17/18 → PreSonus 16R input channels
+  → 16R Main L/R outputs → Scarlett 2i2 4th Gen inputs 1 (L) / 2 (R)
   → USB → studiostreamer PipeWire (alsa_input.hw_Gen_0)
   → pw-record → ffmpeg → Icecast /studio.mp3 → guest phones (listen.html)
 ```
@@ -14,7 +15,21 @@ OBS is **not** in this path, so OBS meters say nothing about the guest
 stream. Goal: a known level at each stage, no clipping, and program peaks of
 −12 to −6 dBFS at the stream.
 
+## Known limitation
+
+The 2i2 is fed from the 16R's **Main L/R**, i.e. the control-room mix, not a
+dedicated stream mix. Moving or muting the Main fader changes or kills the
+guest stream, which conflicts with spec §5.1's preference for a separate
+stream mix. Acceptable for now; a dedicated Aux pair (linked stereo) is the
+likely follow-up.
+
 ## Before you start
+
+- **16R (UC Surface):** the two channels sourced from AVB 17/18 must be
+  unmuted, assigned to Main, faders up, panned (hard L / hard R, or center
+  if one mono tone feeds both). Set the Main fader to unity (0 dB) for
+  calibration and mute other channels (live mics) so only the tone is
+  measured. The Main L/R meters should move before you check the 2i2.
 
 - Disable limiters, compressors, loudness normalization and EQ on the
   stream bus; measure the path, not the processing.

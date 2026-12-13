@@ -39,7 +39,9 @@ measure() { # <field> <ffmpeg args...>
 in_range() { awk -v v="$1" -v lo="$2" -v hi="$3" 'BEGIN{exit !(v>=lo && v<=hi)}'; }
 
 # --- 1. 2i2 capture node ---------------------------------------------------
-pw-dump | grep -q "\"node.name\": \"$NODE\"" \
+# Capture first: `pw-dump | grep -q` dies of SIGPIPE under pipefail.
+PW_DUMP="$(pw-dump)"
+grep -q "\"node.name\": \"$NODE\"" <<<"$PW_DUMP" \
   || { echo "2i2 node $NODE not found (unplugged, or MSD mode still on?)" >&2; exit 1; }
 
 echo "Capturing ${SECS}s from $NODE ..."

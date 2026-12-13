@@ -8,7 +8,9 @@ interface routing method" and §5.1 (stream mix)
 The streaming PC (`studiostreamer`, see [../hardware/streaming-pc.md](../hardware/streaming-pc.md))
 receives its stereo audio feed via a **Focusrite Scarlett 2i2 (4th Gen)**
 connected directly over **USB**, fed a balanced line-level stereo mix into
-analog inputs 1 (L) and 2 (R).
+analog inputs 1 (L) and 2 (R) from the PreSonus 16R's **Main L/R** outputs
+(the control-room mix, not a separate stream mix — see the limitation in
+[../architecture/audio-calibration.md](../architecture/audio-calibration.md)).
 
 Capture is done **through PipeWire**, not raw ALSA: the
 `icecast-source-studio` user unit
