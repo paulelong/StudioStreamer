@@ -81,7 +81,40 @@ encoding per spec §4.2.
    Existing windows are not decorated retroactively; restart OBS
    (`systemctl --user restart obs.service`) and reopen the Scarlett GUI to
    get title bars. Right-click on the empty desktop gives Openbox's root
-   menu. Not yet applied/verified on the host as of this writing.
+   menu. Applied and verified on the host 2026-12-13.
+
+   **Window placement.** Openbox does not remember window geometry across
+   closing/reopening an app or a reboot, so `config/openbox/rc.xml`
+   ([repo copy](../../config/openbox/rc.xml): the stock
+   `/etc/xdg/openbox/rc.xml` with two changes) makes layout deterministic:
+   - `<placement>` is `Smart` with `<center>no</center>`, so new windows
+     tile from the top-left without overlapping. The Scarlett GUI's main
+     window lands at the top-left and its Levels window directly below it.
+   - An `<applications>` rule maximizes `obs` on the 1920x1080 display.
+
+   Install and apply:
+   ```bash
+   mkdir -p ~/.config/openbox
+   cp config/openbox/rc.xml ~/.config/openbox/rc.xml
+   systemctl --user restart openbox
+   ```
+   Gotchas found while testing (verified 2026-12-13):
+   - **`openbox --reconfigure` did not pick up the new rules; a full
+     `systemctl --user restart openbox` did** (it re-manages existing
+     windows, so OBS snapped to maximized immediately).
+   - **`title=` matching in `<application>` rules did not work** in Openbox
+     3.6.1 here (a `*Levels` rule and an exact-title rule both failed to
+     tell the two same-class Scarlett windows apart), so the Scarlett
+     windows are not pinned per-window; Smart placement is used instead.
+     Match values for other apps: `DISPLAY=:99 obxprop` (look at
+     `_OB_APP_CLASS`).
+   - **`alsa-scarlett-gui` can take 30-60 s to map its first window**
+     after launch on this host (nothing is wrong; poll
+     `xprop -root _NET_CLIENT_LIST`). Launch it detached over SSH with
+     `DISPLAY=:99 setsid nohup alsa-scarlett-gui >/dev/null 2>&1 </dev/null &`
+     and close it with `pkill -x alsa-scarlett-g` (the process name is
+     truncated to 15 chars; `pkill -f` from an SSH command line also matches
+     and kills the SSH session itself).
 
 ### Gotcha hit during setup
 
